@@ -1,0 +1,17 @@
+@props(['title', 'subtitle' => null])
+
+<div {{ $attributes->merge(['class' => 'mb-8']) }}>
+
+    <h1 class="text-3xl font-bold text-gray-800">
+        {{ $title }}
+    </h1>
+
+    @if ($subtitle)
+
+        <p class="text-gray-500 mt-2">
+            {{ $subtitle }}
+        </p>
+
+    @endif
+
+</div>

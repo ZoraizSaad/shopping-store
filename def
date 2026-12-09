@@ -1,0 +1,128 @@
+node_modules -installed JavaScript packages and dependencies required by your Laravel frontend, such as Vite, Tailwind CSS and other npm packages.
+.editorconfig - consistent code formatting across different code editors such as VS Code
+Artisan -(CLI) that helps developers perform different tasks in a Laravel project using commands.
+composer.json - contains information about your Laravel project and its PHP dependencies (packages).
+composer.lock - records the exact versions of PHP packages installed in your Laravel project.
+package-lock.json -records the exact versions of JavaScript packages installed in your project.
+package-lock.json records the exact versions npm selected, including their dependencies.
+phpunit.xml is a configuration file used for testing your Laravel application with PHPUnit(PHP testing framework.).
+postcss.config.js is a configuration file that tells PostCSS which plugins to use when processing your CSS files.
+tailwind.config.js is a configuration file used by Tailwind CSS to customize how Tailwind works in your project.
+A Controller is a PHP class in Laravel that handles incoming HTTP requests, processes application logic, interacts with models, and returns a response (view, redirect, or JSON).
+1. Basic Controller -A normal controller containing methods for different tasks.
+2. Resource Controller-A resource controller provides seven standard CRUD methods automatically.
+index()	Display all products
+create()	Show add product form
+store()	Save new product
+show()	Display one product
+edit()	Show edit form
+update()	Update existing product
+destroy()	Delete product
+3. API Resource Controller- Used to handle API requests and return JSON responses instead of Blade views.
+4. Single Action Controller (Invokable Controller)-A controller designed to perform only one specific task.
+ORM (Object-Relational Mapping) is a technique that allows developers to interact with database tables using programming language objects and methods instead of writing SQL queries manually.
+vite.config.js is a configuration file that tells Vite how to manage and build your frontend assets, such as CSS and JavaScript.
+Vite is a frontend build tool used in Laravel to:
+- Compile CSS and JavaScript.
+- Process Tailwind CSS.
+- Provide a fast development server.
+- Bundle and optimize files for production.
+
+vendor - contains all the PHP packages and libraries installed through Composer that your Laravel project needs to work.
+ How is the vendor folder created? composer install
+
+  tests - contains automated tests that help developers check whether their application is working correctly.
+          Feature testing checks whether a complete application feature works correctly.
+          Unit testing checks a small, individual piece of code independently.
+          Pest is a PHP testing framework that makes writing tests simpler and cleaner.
+
+- **Public Storage:** Files (e.g., product images) are accessible to anyone through a public URL.
+- **Private Storage:** Files (e.g., CNIC, confidential documents) can only be accessed through authorized application requests.
+Framework is a collection of pre-written code, tools, libraries, and rules that helps developers build applications faster without writing everything from scratch.
+- Cache: Stores temporary data so the application can retrieve it faster instead of processing or fetching it repeatedly. 
+
+2xx – Success Success
+
+- 200 OK – Request successful.
+- 201 Created – New resource created successfully.
+- 202 Accepted – Request accepted for processing.
+- 204 No Content – Successful request, but no response body.
+3xx – Redirection
+- 301 Moved Permanently – Resource permanently moved.
+- 302 Found – Temporary redirection.
+- 304 Not Modified – Resource hasn't changed.
+4xx – Client Errors Client mistake
+
+- 400 Bad Request – Invalid request.
+- 401 Unauthorized – Authentication required.
+- 403 Forbidden – Access denied.Means the user is authenticated but does not have permission to access the requested resource.
+- 404 Not Found – Resource doesn't exist.
+- 405 Method Not Allowed – HTTP method not allowed.
+- 419 Page Expired – Common Laravel response for expired CSRF/session.
+- 422 Unprocessable Content – Validation failed.
+- 429 Too Many Requests – Too many requests sent.
+
+5xx – Server Errors Server mistake
+
+- 500 Internal Server Error – Unexpected server error.
+- 501 Not Implemented – Server doesn't support the requested functionality.
+- 502 Bad Gateway – Invalid response from an upstream server.
+- 503 Service Unavailable – Server temporarily unavailable (maintenance).
+- 504 Gateway Timeout – Upstream server took too long to respond.
+# APP_NAME=Laravel //name of your application
+# APP_ENV=local // defines the environment in which application running
+# APP_KEY= // laravel use this key to encrypt and decrypt sensitive data  such as encrypted cookies and encrypted values
+# //display detail error information when occur if true then error name , file name ,line no.  If false then general error message 
+# APP_DEBUG=true
+# APP_URL=http://localhost:8000 // base url of your application
+
+# APP_LOCALE=en  // default language of your app
+# APP_FALLBACK_LOCALE=en// defines backup lan if translation is unavilable
+# APP_FAKER_LOCALE=en_US // php library generating fake data for tests . which country to use when generating
+
+# APP_MAINTENANCE_DRIVER=file // where and how to store maintenance mode of u application storage/framework/ store status using file 503 service unavilable
+# APP_MAINTENANCE_STORE=database
+
+
+# BCRYPT_ROUNDS=12 // controls how much processing power Laravel uses to hash passwords.
+
+# // where and how to send application log 
+# LOG_CHANNEL=stack// define which logging setup laravel should use stack allows Laravel to use one or more logging channels together.
+#                     //- Single: Save logs in one file (laravel.log).  Daily: Save logs in separate files for each day. Slack: Send error notifications to Slack.  Syslog: Send logs to the system logging service.
+# LOG_STACK=single// combine logs into single file
+# LOG_DEPRECATIONS_CHANNEL=null// disable separate channel for deprecciated warning
+# LOG_LEVEL=debug/ record detail info to help developers to find errors
+
+DB_CONNECTION=sqlite
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=laravel
+# DB_USERNAME=root
+# DB_PASSWORD=
+
+# SESSION_DRIVER=database // tells where to store 
+# SESSION_LIFETIME=120 // how long it remain active 
+# SESSION_ENCRYPT=false // session data encrypt or not
+# # can access session cookies
+# SESSION_PATH=/
+# SESSION_DOMAIN=null //null means Laravel uses the current host instead of setting a specific domain.
+
+# BROADCAST_CONNECTION//sending real-time updates from your Laravel application to users without refresh the page.Both Reverb and Pusher are services used for real-time communication in Laravel.
+# FILESYSTEM_DISK=local //Tells Laravel where to store uploaded files by default.
+# QUEUE_CONNECTION=database //Tells Laravel where to store background jobs.
+
+CACHE_STORE=database//Stores temporary data
+# CACHE_PREFIX= Defines a prefix for cache keys.
+
+
+# MAIL_MAILER=log
+# MAIL_SCHEME=null // smtp ssmtp
+# MAIL_HOST=127.0.0.1 // mailer server address
+# MAIL_PORT=2525
+# MAIL_USERNAME=null
+# MAIL_PASSWORD=null
+# MAIL_FROM_ADDRESS="hello@example.com" // sender email
+# MAIL_FROM_NAME="${APP_NAME}" name
+
+
+VITE_APP_NAME="${APP_NAME}"
