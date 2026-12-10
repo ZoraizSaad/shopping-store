@@ -35,7 +35,7 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-6">
+    <nav class="sidebar-scroll flex-1 space-y-1 overflow-y-auto px-3 py-6">
 
         <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
             Menu

@@ -236,7 +236,7 @@
                             </span>
                             <div>
                                 <p class="text-xs font-semibold text-gray-800">Free delivery</p>
-                                <p class="mt-0.5 text-[11px] text-gray-400">Orders over Rs. 5,000</p>
+                                <p class="mt-0.5 text-[11px] text-gray-400">Orders over Rs. {{ number_format($freeDeliveryThreshold) }}</p>
                             </div>
                         </div>
 

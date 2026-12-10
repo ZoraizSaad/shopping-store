@@ -4,19 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\CartService;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    public function __construct(private readonly CartService $cart) {}
+
     public function index(): View
     {
         $categories = Category::query()
             ->active()
             ->topLevel()
             ->with([
-                'children' => fn ($query) => $query->active()->withCount('products'),
+                'children' => fn ($query) => $query->active(),
             ])
-            ->withCount('products')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
@@ -44,6 +46,8 @@ class HomeController extends Controller
             $featuredProducts = $latestProducts->take(4);
         }
 
-        return view('welcome', compact('categories', 'featuredProducts', 'latestProducts'));
+        $freeDeliveryThreshold = $this->cart->freeShippingThreshold();
+
+        return view('welcome', compact('categories', 'featuredProducts', 'latestProducts', 'freeDeliveryThreshold'));
     }
 }

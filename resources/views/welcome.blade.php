@@ -85,7 +85,7 @@
                                     <svg class="h-4 w-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7h11v9H3V7zm11 3h4l3 3v3h-7v-6zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z" />
                                     </svg>
-                                    Free delivery over Rs. 5,000
+                                    Free delivery over Rs. {{ number_format($freeDeliveryThreshold) }}
                                 </span>
 
                                 <span class="inline-flex items-center gap-2">
@@ -126,12 +126,8 @@
 
                             @foreach ($categories as $category)
 
-                                @php
-                                    $totalProducts = $category->products_count + $category->children->sum('products_count');
-                                @endphp
-
                                 <a href="{{ route('shop.index', ['category' => $category->slug]) }}"
-                                    class="group flex w-28 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md sm:w-32">
+                                    class="group flex w-32 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md sm:w-36">
 
                                     <div class="relative aspect-[4/3] overflow-hidden rounded-lg bg-amber-50">
 
@@ -148,21 +144,13 @@
                                             </div>
                                         @endif
 
-                                        <span class="absolute right-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[9px] font-bold text-gray-600 shadow-sm backdrop-blur">
-                                            {{ $totalProducts }}
-                                        </span>
-
                                     </div>
 
-                                    <div class="px-0.5 pb-0.5 pt-2 text-center">
+                                    <div class="px-0.5 pb-1 pt-2.5 text-center">
 
                                         <h3 class="truncate text-xs font-semibold text-gray-800 transition group-hover:text-amber-700">
                                             {{ $category->name }}
                                         </h3>
-
-                                        <p class="mt-0.5 text-[10px] font-medium text-gray-400">
-                                            {{ $totalProducts }} {{ \Illuminate\Support\Str::plural('item', $totalProducts) }}
-                                        </p>
 
                                     </div>
 
@@ -233,7 +221,7 @@
                                     <span class="h-px w-6 bg-amber-400/70"></span>
                                     This week only
                                 </span>
-                                <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Free delivery on orders over Rs. 5,000</h2>
+                                <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Free delivery on orders over Rs. {{ number_format($freeDeliveryThreshold) }}</h2>
                                 <p class="mt-2 text-sm text-gray-300">Stock up on your favourites and we'll take care of the shipping.</p>
                             </div>
 

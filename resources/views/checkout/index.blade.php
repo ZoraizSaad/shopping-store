@@ -30,7 +30,7 @@
                     city: @js(old('city', '')),
                     costs: @js($cityCosts),
                     subtotal: {{ (float) $subtotal }},
-                    freeThreshold: {{ \App\Services\CartService::FREE_SHIPPING_THRESHOLD }},
+                    freeThreshold: {{ (float) $freeShippingThreshold }},
                     fallback: {{ \App\Services\CartService::SHIPPING_FLAT }},
                     get delivery() {
                         if (this.subtotal >= this.freeThreshold) return 0;

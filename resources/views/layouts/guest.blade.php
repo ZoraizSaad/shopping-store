@@ -57,7 +57,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7h11v9H3V7zm11 3h4l3 3v3h-7v-6zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z" />
                                     </svg>
                                 </span>
-                                Free delivery over Rs. 5,000
+                                Free delivery over Rs. {{ number_format($freeDeliveryThreshold) }}
                             </div>
 
                             <div class="flex items-center gap-3 text-sm text-slate-300">

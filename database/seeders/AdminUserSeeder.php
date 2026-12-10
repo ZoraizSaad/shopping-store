@@ -20,6 +20,7 @@ class AdminUserSeeder extends Seeder
                 'name' => User::ADMIN_NAME,
                 'password' => User::ADMIN_PASSWORD,
                 'role' => User::ROLE_ADMIN,
+                'email_verified_at' => now(),
             ],
         );
     }

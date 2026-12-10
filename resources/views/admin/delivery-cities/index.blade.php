@@ -20,6 +20,34 @@
 
             <x-flash-message />
 
+            <div class="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+                <form action="{{ route('admin.delivery-settings.update') }}" method="POST"
+                    class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="max-w-md flex-1">
+                        <label for="free_delivery_threshold" class="block text-sm font-semibold text-gray-700">
+                            Free delivery amount (Rs.)
+                        </label>
+                        <p class="mt-1 text-xs text-gray-500">
+                            Delivery becomes free when the cart subtotal reaches this amount.
+                        </p>
+
+                        <input id="free_delivery_threshold" name="free_delivery_threshold" type="number"
+                            step="0.01" min="0" required
+                            value="{{ old('free_delivery_threshold', $freeDeliveryThreshold) }}"
+                            class="mt-3 block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
+
+                        <x-input-error :messages="$errors->get('free_delivery_threshold')" class="mt-2" />
+                    </div>
+
+                    <x-primary-button class="shrink-0">Save amount</x-primary-button>
+
+                </form>
+            </div>
+
             <div class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
                 <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -28,7 +56,7 @@
 
                 <p>
                     The matching city fee is added automatically when a customer selects their city during checkout.
-                    Orders over Rs. {{ number_format(\App\Services\CartService::FREE_SHIPPING_THRESHOLD) }} still receive free delivery.
+                    Orders of Rs. {{ number_format($freeDeliveryThreshold) }} or more receive free delivery.
                 </p>
             </div>
 

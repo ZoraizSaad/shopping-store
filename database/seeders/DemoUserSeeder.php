@@ -17,6 +17,7 @@ class DemoUserSeeder extends Seeder
                 'role' => User::ROLE_USER,
                 'phone' => '+977 9800000000',
                 'address' => '12 Market Street, Lalitpur',
+                'email_verified_at' => now(),
             ],
         );
     }

@@ -18,9 +18,9 @@ class ProductsTest extends TestCase
 
     public function test_create_form_renders(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $this->actingAs($user)
+        $this->actingAs($admin)
             ->get(route('products.create'))
             ->assertOk()
             ->assertSee('Add Product')
@@ -40,9 +40,9 @@ class ProductsTest extends TestCase
 
     public function test_product_can_be_created(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $this->actingAs($user)
+        $this->actingAs($admin)
             ->post(route('products.store'), [
                 'name' => 'New Product',
                 'description' => 'A new product',
@@ -55,10 +55,10 @@ class ProductsTest extends TestCase
 
     public function test_product_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $product = Product::factory()->create(['name' => 'Old Name']);
 
-        $this->actingAs($user)
+        $this->actingAs($admin)
             ->put(route('products.update', $product), [
                 'name' => 'Updated Name',
                 'description' => $product->description,
@@ -74,14 +74,53 @@ class ProductsTest extends TestCase
 
     public function test_product_can_be_deleted(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $product = Product::factory()->create();
 
-        $this->actingAs($user)
+        $this->actingAs($admin)
             ->delete(route('products.destroy', $product))
             ->assertRedirect(route('products.index'));
 
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    }
+
+    public function test_regular_users_cannot_manage_products(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_USER]);
+        $product = Product::factory()->create(['name' => 'Locked Product']);
+
+        $this->actingAs($user)
+            ->get(route('products.create'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('products.edit', $product))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->post(route('products.store'), [
+                'name' => 'Not Allowed',
+                'description' => 'Should not be created',
+                'price' => 10,
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->put(route('products.update', $product), [
+                'name' => 'Not Allowed',
+                'description' => $product->description,
+                'price' => 10,
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->delete(route('products.destroy', $product))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'name' => 'Locked Product',
+        ]);
     }
 
     public function test_dashboard_shows_products_summary(): void

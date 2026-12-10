@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeliveryCityRequest;
 use App\Models\DeliveryCity;
+use App\Models\Setting;
+use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DeliveryCityController extends Controller
@@ -19,6 +22,10 @@ class DeliveryCityController extends Controller
         return view('admin.delivery-cities.index', [
             'cities' => $cities,
             'activeCount' => $cities->where('is_active', true)->count(),
+            'freeDeliveryThreshold' => (float) Setting::value(
+                'free_delivery_threshold',
+                CartService::FREE_SHIPPING_THRESHOLD,
+            ),
         ]);
     }
 
@@ -60,5 +67,18 @@ class DeliveryCityController extends Controller
         return redirect()
             ->route('admin.delivery-cities.index')
             ->with('success', $name.' delivery fee was deleted successfully.');
+    }
+
+    public function updateFreeDelivery(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'free_delivery_threshold' => ['required', 'numeric', 'min:0', 'max:10000000'],
+        ]);
+
+        Setting::put('free_delivery_threshold', $validated['free_delivery_threshold']);
+
+        return redirect()
+            ->route('admin.delivery-cities.index')
+            ->with('success', 'Free delivery amount was updated successfully.');
     }
 }

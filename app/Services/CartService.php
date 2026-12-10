@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\ProductSize;
+use App\Models\Setting;
 use Illuminate\Support\Collection;
 
 class CartService
@@ -13,6 +14,11 @@ class CartService
     public const SHIPPING_FLAT = 200;
 
     public const FREE_SHIPPING_THRESHOLD = 5000;
+
+    public function freeShippingThreshold(): float
+    {
+        return (float) Setting::value('free_delivery_threshold', self::FREE_SHIPPING_THRESHOLD);
+    }
 
     /**
      * @return array<string, array{product_id: int, size_id: int|null, quantity: int}>
@@ -206,7 +212,7 @@ class CartService
     {
         $subtotal = $this->subtotal();
 
-        if ($subtotal <= 0 || $subtotal >= self::FREE_SHIPPING_THRESHOLD) {
+        if ($subtotal <= 0 || $subtotal >= $this->freeShippingThreshold()) {
             return 0;
         }
 
@@ -225,7 +231,7 @@ class CartService
 
     public function freeShippingRemaining(): float
     {
-        return max(0, self::FREE_SHIPPING_THRESHOLD - $this->subtotal());
+        return max(0, $this->freeShippingThreshold() - $this->subtotal());
     }
 
     public function lineKey(int $productId, ?int $sizeId = null): string

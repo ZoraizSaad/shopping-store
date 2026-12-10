@@ -27,13 +27,14 @@ class CheckoutController extends Controller
         }
 
         $subtotal = (float) $this->cart->subtotal();
+        $freeShippingThreshold = $this->cart->freeShippingThreshold();
         $cities = DeliveryCity::query()->active()->orderBy('name')->get();
         $selectedCityName = old('city');
         $selectedCity = is_string($selectedCityName) && $selectedCityName !== ''
             ? $cities->firstWhere('name', $selectedCityName)
             : null;
 
-        $shipping = $subtotal >= CartService::FREE_SHIPPING_THRESHOLD
+        $shipping = $subtotal >= $freeShippingThreshold
             ? 0.0
             : ($selectedCity
                 ? (float) $selectedCity->delivery_cost
@@ -49,6 +50,7 @@ class CheckoutController extends Controller
             'cityCosts' => $cities->mapWithKeys(
                 fn (DeliveryCity $city) => [$city->name => (float) $city->delivery_cost],
             ),
+            'freeShippingThreshold' => $freeShippingThreshold,
         ]);
     }
 
@@ -84,7 +86,7 @@ class CheckoutController extends Controller
             }
 
             $subtotal = (float) $items->sum('line_total');
-            $shipping = $subtotal >= CartService::FREE_SHIPPING_THRESHOLD
+            $shipping = $subtotal >= $this->cart->freeShippingThreshold()
                 ? 0.0
                 : $this->deliveryCostForCity($validated['city'] ?? null);
 

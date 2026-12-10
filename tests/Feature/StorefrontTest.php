@@ -7,6 +7,7 @@ use App\Models\DeliveryCity;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductSize;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -227,6 +228,62 @@ class StorefrontTest extends TestCase
             'subtotal' => 1000,
             'shipping' => 150,
             'total' => 1150,
+        ]);
+    }
+
+    public function test_admin_can_change_the_free_delivery_amount(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.delivery-settings.update'), [
+                'free_delivery_threshold' => 1500,
+            ])
+            ->assertRedirect(route('admin.delivery-cities.index'));
+
+        $this->assertDatabaseHas('settings', [
+            'key' => 'free_delivery_threshold',
+            'value' => '1500',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Free delivery on orders over Rs. 1,500');
+    }
+
+    public function test_reaching_the_free_delivery_amount_removes_the_city_delivery_fee(): void
+    {
+        Setting::put('free_delivery_threshold', 1000);
+
+        $user = User::factory()->create();
+
+        DeliveryCity::create([
+            'name' => 'Kathmandu',
+            'delivery_cost' => 150,
+            'is_active' => true,
+        ]);
+
+        $product = Product::factory()->create([
+            'name' => 'Free Delivery Item',
+            'price' => 600,
+            'stock' => 5,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 2]);
+
+        $this->actingAs($user)
+            ->post(route('checkout.store'), array_merge(
+                $this->checkoutPayload($user),
+                ['city' => 'Kathmandu'],
+            ))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('orders', [
+            'user_id' => $user->id,
+            'subtotal' => 1200,
+            'shipping' => 0,
+            'total' => 1200,
         ]);
     }
 

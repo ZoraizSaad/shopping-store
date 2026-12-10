@@ -62,11 +62,15 @@ Route::middleware('auth')->group(function () {
 */
 
 Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('products', ProductsController::class)->except(['index', 'show']);
+
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
     Route::delete('/users/{user}', [UsersController::class, 'destroy'])->name('users.destroy');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', AdminCategoryController::class)->except('show');
+        Route::patch('delivery-settings', [AdminDeliveryCityController::class, 'updateFreeDelivery'])
+            ->name('delivery-settings.update');
         Route::resource('delivery-cities', AdminDeliveryCityController::class)->except('show');
         Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
         Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
@@ -74,8 +78,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     });
 });
 
-Route::resource('products', ProductsController::class)
-    ->except(['show'])
-    ->middleware('auth');
+Route::get('products', [ProductsController::class, 'index'])
+    ->middleware('auth')
+    ->name('products.index');
 
 require __DIR__.'/auth.php';

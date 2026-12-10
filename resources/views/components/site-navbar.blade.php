@@ -5,7 +5,7 @@
             <svg class="h-3.5 w-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7h11v9H3V7zm11 3h4l3 3v3h-7v-6zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z" />
             </svg>
-            Free delivery on orders over Rs. 5,000 — easy returns within 7 days
+            Free delivery on orders over Rs. {{ number_format($freeDeliveryThreshold) }} — easy returns within 7 days
         </div>
     </div>
 

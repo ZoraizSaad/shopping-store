@@ -165,7 +165,7 @@
 
                                     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-amber-200">
                                         <div class="h-full rounded-full bg-amber-500"
-                                            style="width: {{ min(100, ($subtotal / 5000) * 100) }}%"></div>
+                                            style="width: {{ min(100, ($subtotal / max(1, $freeShippingThreshold)) * 100) }}%"></div>
                                     </div>
                                 </div>
                             @else
@@ -182,18 +182,25 @@
                                 </div>
 
                                 <div class="flex items-center justify-between">
-                                    <dt class="text-gray-500">Delivery</dt>
+                                    <dt class="text-gray-500">
+                                        Delivery
+                                        <span class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">est.</span>
+                                    </dt>
                                     <dd class="font-semibold text-gray-800">
                                         {{ $shipping > 0 ? 'Rs. '.number_format($shipping, 2) : 'Free' }}
                                     </dd>
                                 </div>
 
                                 <div class="flex items-center justify-between border-t border-gray-100 pt-3">
-                                    <dt class="text-base font-bold text-gray-900">Total</dt>
+                                    <dt class="text-base font-bold text-gray-900">Estimated total</dt>
                                     <dd class="text-base font-bold text-gray-900">Rs. {{ number_format($total, 2) }}</dd>
                                 </div>
 
                             </dl>
+
+                            <p class="mt-3 text-xs text-gray-400">
+                                The final delivery fee is based on your city at checkout.
+                            </p>
 
                             @auth
                                 <x-primary-button :href="route('checkout.index')" class="mt-6 w-full">

@@ -20,6 +20,7 @@ class CartController extends Controller
             'shipping' => $this->cart->shipping(),
             'total' => $this->cart->total(),
             'freeShippingRemaining' => $this->cart->freeShippingRemaining(),
+            'freeShippingThreshold' => $this->cart->freeShippingThreshold(),
         ]);
     }
 

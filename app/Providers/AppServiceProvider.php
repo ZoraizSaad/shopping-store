@@ -37,6 +37,13 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
+        View::composer(['components.site-navbar', 'layouts.guest', 'shop.show'], function ($view): void {
+            $view->with(
+                'freeDeliveryThreshold',
+                app(CartService::class)->freeShippingThreshold(),
+            );
+        });
+
         View::composer('components.site-footer', function ($view): void {
             $view->with(
                 'footerCategories',

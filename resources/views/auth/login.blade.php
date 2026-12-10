@@ -29,7 +29,14 @@
         </div>
 
         <div>
-            <x-input-label for="password" :value="__('Password')" class="text-slate-700" />
+            <div class="flex items-center justify-between gap-3">
+                <x-input-label for="password" :value="__('Password')" class="text-slate-700" />
+
+                <a href="{{ route('password.request') }}"
+                    class="text-xs font-semibold text-amber-700 transition hover:text-amber-800">
+                    Forgot password?
+                </a>
+            </div>
 
             <div x-data="{ show: false }" class="relative mt-2">
                 <x-text-input id="password" class="block w-full" type="password" name="password"
