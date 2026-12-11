@@ -14,7 +14,7 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-5">
+    <form data-ajax method="POST" action="{{ route('password.confirm') }}" class="space-y-5">
         @csrf
 
         <div>
@@ -52,3 +52,4 @@
     </div>
 
 </x-guest-layout>
+

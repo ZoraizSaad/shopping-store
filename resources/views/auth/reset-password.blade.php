@@ -14,7 +14,7 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('password.store') }}" class="space-y-5">
+    <form data-ajax method="POST" action="{{ route('password.store') }}" class="space-y-5">
         @csrf
 
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
@@ -73,3 +73,4 @@
     </form>
 
 </x-guest-layout>
+

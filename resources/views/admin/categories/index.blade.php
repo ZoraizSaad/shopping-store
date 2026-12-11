@@ -53,7 +53,7 @@
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-gray-100" data-ajax-table-body>
 
                             @forelse ($categories as $category)
 
@@ -117,7 +117,9 @@
                                             </x-secondary-button>
 
                                             <form action="{{ route('admin.categories.destroy', $category) }}" method="POST"
-                                                onsubmit="return confirm('Delete {{ addslashes($category->name) }}? Its subcategories will become top-level categories.')">
+                                                data-ajax-delete
+                                                data-confirm="Delete {{ e($category->name) }}? Its subcategories will become top-level categories."
+                                                data-confirm-title="Delete category">
                                                 @csrf
                                                 @method('DELETE')
 
@@ -182,7 +184,9 @@
                                                 </x-secondary-button>
 
                                                 <form action="{{ route('admin.categories.destroy', $child) }}" method="POST"
-                                                    onsubmit="return confirm('Delete {{ addslashes($child->name) }}?')">
+                                                    data-ajax-delete
+                                                    data-confirm="Delete {{ e($child->name) }}?"
+                                                    data-confirm-title="Delete subcategory">
                                                     @csrf
                                                     @method('DELETE')
 

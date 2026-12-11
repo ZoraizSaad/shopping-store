@@ -43,7 +43,7 @@
 
                         </thead>
 
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-gray-100" data-ajax-table-body>
 
                             @forelse ($users as $user)
 
@@ -84,7 +84,10 @@
                                     <td class="px-6 py-4">
 
                                         <form action="{{ route('users.destroy', $user) }}"
-                                            method="POST" onsubmit="return confirm('Are you sure you want to delete this user?')">
+                                            method="POST"
+                                            data-ajax-delete
+                                            data-confirm="Delete {{ e($user->name) }}? This cannot be undone."
+                                            data-confirm-title="Delete user">
 
                                             @csrf
                                             @method('DELETE')

@@ -25,7 +25,7 @@
                 <x-alert type="error" class="mb-6">{{ $errors->first('cart') }}</x-alert>
             @endif
 
-            <form action="{{ route('checkout.store') }}" method="POST"
+            <form data-ajax data-loading-text="Placing order…" action="{{ route('checkout.store') }}" method="POST" data-prevent-double-submit
                 x-data="{
                     city: @js(old('city', '')),
                     costs: @js($cityCosts),
@@ -118,7 +118,7 @@
 
                                             @foreach ($cities as $city)
                                                 <option value="{{ $city->name }}" @selected(old('city') === $city->name)>
-                                                    {{ $city->name }} — {{ (float) $city->delivery_cost > 0 ? 'Rs. '.number_format((float) $city->delivery_cost, 2) : 'Free delivery' }}
+                                                    {{ $city->name }}  {{ (float) $city->delivery_cost > 0 ? 'Rs. '.number_format((float) $city->delivery_cost, 2) : 'Free delivery' }}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -205,7 +205,7 @@
                                             <p class="truncate text-sm font-medium text-gray-800">{{ $item['product']->name }}</p>
                                             <p class="text-xs text-gray-500">
                                                 @if ($item['size'])
-                                                    Size {{ $item['size']->name }} ·
+                                                    Size {{ $item['size']->name }} Â·
                                                 @endif
                                                 Qty {{ $item['quantity'] }}
                                             </p>
@@ -262,3 +262,5 @@
     </div>
 
 </x-app-layout>
+
+

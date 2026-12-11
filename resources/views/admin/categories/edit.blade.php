@@ -18,7 +18,7 @@
 
             <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
 
-                <form action="{{ route('admin.categories.update', $category) }}" method="POST" enctype="multipart/form-data">
+                <form data-ajax action="{{ route('admin.categories.update', $category) }}" method="POST" enctype="multipart/form-data">
 
                     @csrf
                     @method('PUT')
@@ -39,3 +39,4 @@
     </div>
 
 </x-app-layout>
+

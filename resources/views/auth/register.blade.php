@@ -14,7 +14,7 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-5">
+    <form data-ajax method="POST" action="{{ route('register') }}" class="space-y-5">
         @csrf
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -106,3 +106,4 @@
     </div>
 
 </x-guest-layout>
+

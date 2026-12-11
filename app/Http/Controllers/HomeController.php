@@ -3,13 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\HomepageFeature;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Services\HeroService;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __construct(private readonly CartService $cart) {}
+    public function __construct(
+        private readonly CartService $cart,
+        private readonly HeroService $hero,
+    ) {}
 
     public function index(): View
     {
@@ -46,8 +51,14 @@ class HomeController extends Controller
             $featuredProducts = $latestProducts->take(4);
         }
 
-        $freeDeliveryThreshold = $this->cart->freeShippingThreshold();
+        $features = HomepageFeature::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
-        return view('welcome', compact('categories', 'featuredProducts', 'latestProducts', 'freeDeliveryThreshold'));
+        $freeDeliveryThreshold = $this->cart->freeShippingThreshold();
+        $hero = $this->hero->content();
+
+        return view('welcome', compact('categories', 'featuredProducts', 'latestProducts', 'features', 'freeDeliveryThreshold', 'hero'));
     }
 }

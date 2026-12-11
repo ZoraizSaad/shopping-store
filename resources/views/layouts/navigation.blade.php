@@ -53,39 +53,47 @@
 
         </a>
 
-        <a href="{{ route('products.index') }}"
-            class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('products.index', 'products.edit') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+        @if (Auth::user()->isAdmin())
 
-            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-
-            Products
-
-        </a>
-
-        @if (! Auth::user()->isAdmin())
-
-            <a href="{{ route('profile.show') }}"
-                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('profile.*') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+            <a href="{{ route('products.index') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('products.index', 'products.edit') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
 
                 <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                 </svg>
 
-                Profile
+                Products
 
             </a>
-
-        @endif
-
-        @if (Auth::user()->isAdmin())
 
             <p class="mt-6 mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
                 Admin
             </p>
+
+            <a href="{{ route('admin.hero.edit') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('admin.hero.*') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2 1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+
+                Homepage hero
+
+            </a>
+
+            <a href="{{ route('admin.features.edit') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('admin.features.*') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M4 5h7v7H4V5zm9 0h7v7h-7V5zM4 14h7v5H4v-5zm9 0h7v5h-7v-5z" />
+                </svg>
+
+                Feature cards
+
+            </a>
 
             <a href="{{ route('admin.categories.index') }}"
                 class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('admin.categories.*') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
@@ -165,6 +173,72 @@
 
             </a>
 
+        @else
+
+            <a href="{{ route('orders.index') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('orders.*') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+
+                My orders
+
+            </a>
+
+            <a href="{{ route('profile.show') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('profile.show', 'profile.edit') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+
+                My profile
+
+            </a>
+
+            <a href="{{ route('profile.password.edit') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('profile.password.*') ? 'bg-gray-800 text-amber-400' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M12 11c1.657 0 3-1.567 3-3.5S13.657 4 12 4 9 5.567 9 7.5 10.343 11 12 11zm0 0v2m-4 4h8a2 2 0 002-2v-1a6 6 0 10-12 0v1a2 2 0 002 2z" />
+                </svg>
+
+                Change password
+
+            </a>
+
+            <p class="mt-6 mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                Shop
+            </p>
+
+            <a href="{{ route('shop.index') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+
+                Browse shop
+
+            </a>
+
+            <a href="{{ route('cart.index') }}"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white">
+
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M3 3h2l.4 2M7 13h10l3-7H5.4M7 13L5.4 5M7 13l-1.5 6h13M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z" />
+                </svg>
+
+                My cart
+
+            </a>
+
         @endif
 
     </nav>
@@ -188,7 +262,7 @@
 
         </div>
 
-        <form method="POST" action="{{ route('logout') }}" class="mt-3">
+        <form data-ajax method="POST" action="{{ route('logout') }}" class="mt-3">
             @csrf
 
             <button type="submit"
@@ -207,3 +281,4 @@
     </div>
 
 </aside>
+

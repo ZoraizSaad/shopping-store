@@ -18,7 +18,7 @@
             <!-- Form Card -->
             <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
 
-                <form action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data">
+                <form data-ajax action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data">
 
                     @csrf
                     @method('PUT')
@@ -47,3 +47,4 @@
     </div>
 
 </x-app-layout>
+

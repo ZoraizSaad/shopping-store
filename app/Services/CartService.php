@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\ProductSize;
-use App\Models\Setting;
+use App\Models\StoreSetting;
 use Illuminate\Support\Collection;
 
 class CartService
@@ -17,7 +17,7 @@ class CartService
 
     public function freeShippingThreshold(): float
     {
-        return (float) Setting::value('free_delivery_threshold', self::FREE_SHIPPING_THRESHOLD);
+        return StoreSetting::threshold(self::FREE_SHIPPING_THRESHOLD);
     }
 
     /**

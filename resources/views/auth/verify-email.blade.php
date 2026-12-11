@@ -20,7 +20,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('verification.send') }}">
+    <form data-ajax method="POST" action="{{ route('verification.send') }}">
         @csrf
 
         <x-primary-button class="w-full">
@@ -28,7 +28,7 @@
         </x-primary-button>
     </form>
 
-    <form method="POST" action="{{ route('logout') }}" class="mt-4">
+    <form data-ajax method="POST" action="{{ route('logout') }}" class="mt-4">
         @csrf
 
         <button type="submit"
@@ -48,3 +48,4 @@
     </div>
 
 </x-guest-layout>
+

@@ -17,7 +17,11 @@
     </head>
     <body class="font-sans antialiased">
 
-        @if (Auth::check() && Auth::user()->isAdmin())
+        @php
+            $useSidebar = Auth::check() && (Auth::user()->isAdmin() || request()->routeIs('dashboard', 'orders.*', 'profile.*'));
+        @endphp
+
+        @if ($useSidebar)
 
         <div x-data="{ sidebarOpen: false }" class="min-h-screen bg-gray-100">
 
@@ -81,6 +85,12 @@
         </div>
 
         @endif
+
+        <x-confirm-modal />
+
+        <div id="toast-container"
+            class="pointer-events-none fixed right-4 top-20 z-[60] flex w-full max-w-sm flex-col gap-2"
+            aria-live="polite" aria-atomic="false"></div>
 
     </body>
 </html>
