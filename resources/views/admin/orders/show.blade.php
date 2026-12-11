@@ -16,7 +16,9 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="text-3xl font-bold text-gray-800">{{ $order->order_number }}</h1>
-                            <x-status-badge :order="$order" />
+                            <span id="order-status-badge-header">
+                                <x-status-badge :order="$order" />
+                            </span>
                         </div>
                         <p class="mt-2 text-gray-500">Placed on {{ $order->created_at->format('d M Y, h:i A') }}</p>
                     </div>
@@ -81,7 +83,7 @@
 
                         <h2 class="text-sm font-bold uppercase tracking-wide text-gray-900">Update status</h2>
 
-                        <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <form action="{{ route('admin.orders.status', $order) }}" method="POST" data-admin-order-status class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
 
                             @csrf
                             @method('PATCH')

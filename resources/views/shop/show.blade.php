@@ -72,20 +72,9 @@
                         {{ $product->name }}
                     </h1>
 
-                    @if ($reviewCount > 0)
-                        <a href="#reviews" class="mt-4 inline-flex w-fit items-center gap-2.5 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-gray-100 transition hover:ring-amber-200">
-                            <x-star-rating :rating="$averageRating" size="h-4 w-4" />
-                            <span class="text-sm font-semibold text-gray-800">{{ number_format($averageRating, 1) }}</span>
-                            <span class="text-xs font-medium text-gray-400">
-                                {{ $reviewCount }} {{ \Illuminate\Support\Str::plural('review', $reviewCount) }}
-                            </span>
-                        </a>
-                    @else
-                        <a href="#reviews" class="mt-4 inline-flex w-fit items-center gap-2 text-sm text-gray-400 hover:text-amber-700">
-                            <x-star-rating :rating="0" size="h-4 w-4" />
-                            No reviews yet — be the first
-                        </a>
-                    @endif
+                    <div id="rating-badge" class="mt-4">
+                        @include('shop.partials.rating-badge')
+                    </div>
 
                     <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-gray-200/80 py-5">
 
@@ -130,7 +119,7 @@
                                 $defaultSizeId = $product->sizes->firstWhere(fn ($size) => $size->stock > 0)?->id;
                             @endphp
 
-                            <form action="{{ route('cart.add', $product) }}" method="POST" class="space-y-4">
+                            <form action="{{ route('cart.add', $product) }}" method="POST" data-add-to-cart class="space-y-4">
 
                                 @csrf
 
@@ -275,158 +264,13 @@
 
                 <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
 
-                    <div>
-                        <div class="flex flex-wrap items-end justify-between gap-4">
-                            <div>
-                                <h2 class="text-2xl font-bold tracking-tight text-gray-900">Customer reviews</h2>
-                                <p class="mt-1 text-sm text-gray-500">
-                                    Feedback from customers whose orders have been delivered.
-                                </p>
-                            </div>
-
-                            @if ($reviewCount > 0)
-                                <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-sm">
-                                    <p class="text-3xl font-bold text-gray-900">{{ number_format($averageRating, 1) }}</p>
-                                    <div>
-                                        <x-star-rating :rating="$averageRating" size="h-4 w-4" />
-                                        <p class="mt-1 text-xs text-gray-400">
-                                            {{ $reviewCount }} {{ \Illuminate\Support\Str::plural('review', $reviewCount) }}
-                                        </p>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-
-                        @if ($product->reviews->isEmpty())
-                            <div class="mt-6 rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-10 text-center shadow-sm">
-                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-500">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.7 9.7 0 01-4-.86L3 20l1.3-3.9A7.6 7.6 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                    </svg>
-                                </div>
-                                <h3 class="mt-4 text-base font-semibold text-gray-800">No reviews yet</h3>
-                                <p class="mt-1 text-sm text-gray-500">
-                                    Reviews are enabled after an order is delivered.
-                                </p>
-                            </div>
-                        @else
-                            <div class="mt-6 space-y-4">
-                                @foreach ($product->reviews as $review)
-                                    <article class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                                        <div class="flex items-start gap-3">
-                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-700">
-                                                {{ strtoupper(substr($review->user?->name ?? 'C', 0, 1)) }}
-                                            </div>
-
-                                            <div class="min-w-0 flex-1">
-                                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                                    <p class="text-sm font-semibold text-gray-800">{{ $review->user?->name ?? 'Customer' }}</p>
-                                                    <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
-                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
-                                                        </svg>
-                                                        Verified purchase
-                                                    </span>
-                                                </div>
-
-                                                <div class="mt-1 flex flex-wrap items-center gap-2">
-                                                    <x-star-rating :rating="$review->rating" size="h-3.5 w-3.5" />
-                                                    <span class="text-xs text-gray-400">{{ $review->created_at->format('d M Y') }}</span>
-                                                </div>
-
-                                                @if ($review->title)
-                                                    <h3 class="mt-3 text-sm font-semibold text-gray-900">{{ $review->title }}</h3>
-                                                @endif
-
-                                                <p class="mt-1.5 whitespace-pre-line text-sm leading-6 text-gray-600">{{ $review->comment }}</p>
-                                            </div>
-                                        </div>
-                                    </article>
-                                @endforeach
-                            </div>
-                        @endif
+                    <div id="reviews-panel">
+                        @include('shop.partials.reviews')
                     </div>
 
                     <aside class="lg:sticky lg:top-24 lg:self-start">
-                        <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-
-                            <h2 class="text-sm font-bold uppercase tracking-wide text-gray-900">Write a review</h2>
-
-                            @if ($userReview)
-
-                                <div class="mt-4 rounded-xl bg-green-50 p-4">
-                                    <p class="text-sm font-semibold text-green-800">Thanks for your review!</p>
-                                    <p class="mt-1 text-xs text-green-700">
-                                        You reviewed this product on {{ $userReview->created_at->format('d M Y') }}.
-                                    </p>
-                                </div>
-
-                            @elseif ($canReview)
-
-                                <p class="mt-2 text-xs text-gray-500">
-                                    Your order {{ $eligibleOrder->order_number }} was delivered. Share your experience with other shoppers.
-                                </p>
-
-                                <form action="{{ route('reviews.store', $product) }}" method="POST" class="mt-4 space-y-4">
-
-                                    @csrf
-
-                                    <div>
-                                        <label for="rating" class="block text-xs font-semibold uppercase tracking-wide text-gray-500">Rating</label>
-                                        <select id="rating" name="rating" required
-                                            class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                                            @for ($rating = 5; $rating >= 1; $rating--)
-                                                <option value="{{ $rating }}" @selected((string) old('rating', 5) === (string) $rating)>
-                                                    {{ $rating }} {{ \Illuminate\Support\Str::plural('star', $rating) }}
-                                                </option>
-                                            @endfor
-                                        </select>
-                                        <x-input-error :messages="$errors->get('rating')" class="mt-2" />
-                                    </div>
-
-                                    <div>
-                                        <label for="title" class="block text-xs font-semibold uppercase tracking-wide text-gray-500">Title (optional)</label>
-                                        <input id="title" name="title" type="text" maxlength="120" value="{{ old('title') }}"
-                                            placeholder="Summarise your experience"
-                                            class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                                        <x-input-error :messages="$errors->get('title')" class="mt-2" />
-                                    </div>
-
-                                    <div>
-                                        <label for="comment" class="block text-xs font-semibold uppercase tracking-wide text-gray-500">Review</label>
-                                        <textarea id="comment" name="comment" rows="4" required minlength="5" maxlength="2000"
-                                            placeholder="What did you like about this product?"
-                                            class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">{{ old('comment') }}</textarea>
-                                        <x-input-error :messages="$errors->get('comment')" class="mt-2" />
-                                    </div>
-
-                                    <x-primary-button class="w-full">Submit review</x-primary-button>
-
-                                </form>
-
-                            @elseif (auth()->check())
-
-                                <div class="mt-4 rounded-xl bg-gray-50 p-4">
-                                    <p class="text-sm font-semibold text-gray-700">Reviews open after delivery</p>
-                                    <p class="mt-1 text-xs text-gray-500">
-                                        Once an order containing this product is marked delivered, you can share a review here.
-                                    </p>
-                                </div>
-
-                            @else
-
-                                <div class="mt-4">
-                                    <p class="text-sm text-gray-500">
-                                        Log in with the account you used to order this product to leave a review.
-                                    </p>
-
-                                    <x-primary-button :href="route('login')" class="mt-4 w-full">
-                                        Log in to review
-                                    </x-primary-button>
-                                </div>
-
-                            @endif
-
+                        <div id="review-panel">
+                            @include('shop.partials.review-form')
                         </div>
                     </aside>
 

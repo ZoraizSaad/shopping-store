@@ -155,7 +155,9 @@
             </div>
         @endif
 
-        <x-file-input id="image" name="image" accept="image/*" class="mt-2 block w-full" />
+        <img id="product-image-preview" src="" alt="Selected product image preview" class="mt-3 hidden h-24 w-24 rounded-xl object-cover">
+
+        <x-file-input id="image" name="image" accept="image/*" class="mt-2 block w-full" data-image-preview="#product-image-preview" />
 
         <p class="mt-2 text-xs text-gray-500">JPG, PNG or WebP. Max 2MB.</p>
 

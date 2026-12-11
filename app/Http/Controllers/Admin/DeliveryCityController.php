@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeliveryCityRequest;
+use App\Http\Requests\UpdateDeliverySettingsRequest;
 use App\Models\DeliveryCity;
-use App\Models\Setting;
+use App\Models\StoreSetting;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,8 +24,7 @@ class DeliveryCityController extends Controller
         return view('admin.delivery-cities.index', [
             'cities' => $cities,
             'activeCount' => $cities->where('is_active', true)->count(),
-            'freeDeliveryThreshold' => (float) Setting::value(
-                'free_delivery_threshold',
+            'freeDeliveryThreshold' => StoreSetting::threshold(
                 CartService::FREE_SHIPPING_THRESHOLD,
             ),
         ]);
@@ -34,13 +35,22 @@ class DeliveryCityController extends Controller
         return view('admin.delivery-cities.create');
     }
 
-    public function store(DeliveryCityRequest $request): RedirectResponse
+    public function store(DeliveryCityRequest $request): RedirectResponse|JsonResponse
     {
         $city = DeliveryCity::create($request->validated());
 
+        $message = $city->name.' delivery fee was added successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('admin.delivery-cities.index'),
+            ]);
+        }
+
         return redirect()
             ->route('admin.delivery-cities.index')
-            ->with('success', $city->name.' delivery fee was added successfully.');
+            ->with('success', $message);
     }
 
     public function edit(DeliveryCity $deliveryCity): View
@@ -50,35 +60,62 @@ class DeliveryCityController extends Controller
         ]);
     }
 
-    public function update(DeliveryCityRequest $request, DeliveryCity $deliveryCity): RedirectResponse
+    public function update(DeliveryCityRequest $request, DeliveryCity $deliveryCity): RedirectResponse|JsonResponse
     {
         $deliveryCity->update($request->validated());
 
+        $message = $deliveryCity->name.' delivery fee was updated successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('admin.delivery-cities.index'),
+            ]);
+        }
+
         return redirect()
             ->route('admin.delivery-cities.index')
-            ->with('success', $deliveryCity->name.' delivery fee was updated successfully.');
+            ->with('success', $message);
     }
 
-    public function destroy(DeliveryCity $deliveryCity): RedirectResponse
+    public function destroy(Request $request, DeliveryCity $deliveryCity): RedirectResponse|JsonResponse
     {
         $name = $deliveryCity->name;
         $deliveryCity->delete();
 
+        $message = $name.' delivery fee was deleted successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message]);
+        }
+
         return redirect()
             ->route('admin.delivery-cities.index')
-            ->with('success', $name.' delivery fee was deleted successfully.');
+            ->with('success', $message);
     }
 
-    public function updateFreeDelivery(Request $request): RedirectResponse
+    public function updateFreeDelivery(UpdateDeliverySettingsRequest $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'free_delivery_threshold' => ['required', 'numeric', 'min:0', 'max:10000000'],
-        ]);
+        $validated = $request->validated();
 
-        Setting::put('free_delivery_threshold', $validated['free_delivery_threshold']);
+        $settings = StoreSetting::query()->first() ?? new StoreSetting;
+
+        $settings->free_delivery_threshold = $validated['free_delivery_threshold'];
+        $settings->save();
+
+        $threshold = (float) $settings->free_delivery_threshold;
+        $message = 'Free delivery amount was updated successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'freeDeliveryThreshold' => $threshold,
+                'freeDeliveryThresholdFormatted' => number_format($threshold),
+            ]);
+        }
 
         return redirect()
             ->route('admin.delivery-cities.index')
-            ->with('success', 'Free delivery amount was updated successfully.');
+            ->with('success', $message);
     }
 }

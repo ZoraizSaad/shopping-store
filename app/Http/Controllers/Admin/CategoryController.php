@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -38,7 +40,7 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function store(StoreCategoryRequest $request): RedirectResponse
+    public function store(StoreCategoryRequest $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validated();
 
@@ -51,9 +53,18 @@ class CategoryController extends Controller
 
         $category = Category::create($validated);
 
+        $message = $category->name.' category was created successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('admin.categories.index'),
+            ]);
+        }
+
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', $category->name.' category was created successfully.');
+            ->with('success', $message);
     }
 
     public function edit(Category $category): View
@@ -68,11 +79,20 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse|JsonResponse
     {
         if ($category->children()->exists() && $request->filled('parent_id')) {
+            $message = 'A category with subcategories cannot become a subcategory.';
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'message' => $message,
+                    'errors' => ['parent_id' => [$message]],
+                ], 422);
+            }
+
             return back()
-                ->withErrors(['parent_id' => 'A category with subcategories cannot become a subcategory.'])
+                ->withErrors(['parent_id' => $message])
                 ->withInput();
         }
 
@@ -93,18 +113,35 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
+        $message = $category->name.' category was updated successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('admin.categories.index'),
+            ]);
+        }
+
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', $category->name.' category was updated successfully.');
+            ->with('success', $message);
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Request $request, Category $category): RedirectResponse|JsonResponse
     {
         if ($category->products()->exists()) {
+            $message = 'Move or delete the products in '.$category->name.' before deleting it.';
+
+            if ($request->wantsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
             return redirect()
                 ->route('admin.categories.index')
-                ->with('error', 'Move or delete the products in '.$category->name.' before deleting it.');
+                ->with('error', $message);
         }
+
+        $hasChildren = $category->children()->exists();
 
         if ($category->image && ! str_starts_with($category->image, 'http')) {
             Storage::disk('public')->delete($category->image);
@@ -115,9 +152,18 @@ class CategoryController extends Controller
         $name = $category->name;
         $category->delete();
 
+        $message = $name.' category was deleted successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'reload' => $hasChildren,
+            ]);
+        }
+
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', $name.' category was deleted successfully.');
+            ->with('success', $message);
     }
 
     private function uniqueSlug(string $value, ?Category $ignore = null): string

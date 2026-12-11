@@ -54,7 +54,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-gray-100" data-ajax-table-body>
 
                                 @forelse ($products as $product)
 
@@ -121,7 +121,9 @@
                                                 </x-secondary-button>
 
                                                 <form action="{{ route('products.destroy', $product) }}" method="POST"
-                                                    onsubmit="return confirm('Are you sure you want to delete this product?')">
+                                                    data-ajax-delete
+                                                    data-confirm="Delete {{ e($product->name) }}? This cannot be undone."
+                                                    data-confirm-title="Delete product">
 
                                                     @csrf
                                                     @method('DELETE')

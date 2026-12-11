@@ -18,7 +18,7 @@
 
             <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
 
-                <form action="{{ route('admin.delivery-cities.store') }}" method="POST">
+                <form data-ajax action="{{ route('admin.delivery-cities.store') }}" method="POST">
 
                     @csrf
 
@@ -38,3 +38,4 @@
     </div>
 
 </x-app-layout>
+

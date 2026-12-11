@@ -7,7 +7,7 @@ use App\Models\DeliveryCity;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductSize;
-use App\Models\Setting;
+use App\Models\StoreSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,6 +64,28 @@ class StorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('Studio Headphones')
             ->assertDontSee('Denim Jacket');
+    }
+
+    public function test_shop_page_sorts_products_by_price_from_low_to_high(): void
+    {
+        Product::factory()->create(['name' => 'Alpha Budget Item', 'price' => 100, 'is_active' => true]);
+        Product::factory()->create(['name' => 'Bravo Mid Item', 'price' => 200, 'is_active' => true]);
+        Product::factory()->create(['name' => 'Charlie Premium Item', 'price' => 300, 'is_active' => true]);
+
+        $this->get(route('shop.index', ['sort' => 'price_low']))
+            ->assertOk()
+            ->assertSeeInOrder(['Alpha Budget Item', 'Bravo Mid Item', 'Charlie Premium Item']);
+    }
+
+    public function test_shop_page_sorts_products_by_price_from_high_to_low(): void
+    {
+        Product::factory()->create(['name' => 'Alpha Budget Item', 'price' => 100, 'is_active' => true]);
+        Product::factory()->create(['name' => 'Bravo Mid Item', 'price' => 200, 'is_active' => true]);
+        Product::factory()->create(['name' => 'Charlie Premium Item', 'price' => 300, 'is_active' => true]);
+
+        $this->get(route('shop.index', ['sort' => 'price_high']))
+            ->assertOk()
+            ->assertSeeInOrder(['Charlie Premium Item', 'Bravo Mid Item', 'Alpha Budget Item']);
     }
 
     public function test_product_page_shows_add_to_cart_for_available_products(): void
@@ -241,9 +263,8 @@ class StorefrontTest extends TestCase
             ])
             ->assertRedirect(route('admin.delivery-cities.index'));
 
-        $this->assertDatabaseHas('settings', [
-            'key' => 'free_delivery_threshold',
-            'value' => '1500',
+        $this->assertDatabaseHas('store_settings', [
+            'free_delivery_threshold' => 1500,
         ]);
 
         $this->get(route('home'))
@@ -253,7 +274,9 @@ class StorefrontTest extends TestCase
 
     public function test_reaching_the_free_delivery_amount_removes_the_city_delivery_fee(): void
     {
-        Setting::put('free_delivery_threshold', 1000);
+        StoreSetting::query()->firstOrFail()->update([
+            'free_delivery_threshold' => 1000,
+        ]);
 
         $user = User::factory()->create();
 

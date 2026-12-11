@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ShopController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Product::query()
             ->active()
@@ -52,8 +53,8 @@ class ShopController extends Controller
 
         $sort = $request->string('sort')->toString();
         match ($sort) {
-            'price_low' => $query->orderBy('price'),
-            'price_high' => $query->orderByDesc('price'),
+            'price_low' => $query->orderBy('price')->orderBy('name'),
+            'price_high' => $query->orderByDesc('price')->orderBy('name'),
             'name' => $query->orderBy('name'),
             default => $query->latest(),
         };
@@ -73,12 +74,85 @@ class ShopController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('shop.index', compact('products', 'categories', 'selectedCategory'));
+        $viewData = compact('products', 'categories', 'selectedCategory');
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'header' => view('shop.partials.header', $viewData)->render(),
+                'filters' => view('shop.partials.filters', $viewData)->render(),
+                'results' => view('shop.partials.results', $viewData)->render(),
+                'url' => $request->fullUrl(),
+            ]);
+        }
+
+        return view('shop.index', $viewData);
+    }
+
+    /**
+     * Lightweight product/category suggestions for the navbar search box.
+     */
+    public function suggest(Request $request): JsonResponse
+    {
+        $term = trim((string) $request->input('q', ''));
+
+        if (mb_strlen($term) < 2) {
+            return response()->json(['products' => [], 'categories' => []]);
+        }
+
+        $products = Product::query()
+            ->active()
+            ->with('category')
+            ->where(function ($query) use ($term) {
+                $query->where('name', 'like', '%'.$term.'%')
+                    ->orWhere('description', 'like', '%'.$term.'%');
+            })
+            ->latest()
+            ->take(8)
+            ->get()
+            ->map(fn (Product $product) => [
+                'name' => $product->name,
+                'url' => route('shop.show', $product),
+                'price' => number_format((float) $product->price, 2),
+                'image' => $product->imageUrl(),
+                'category' => $product->category?->name,
+                'in_stock' => $product->stock > 0,
+            ])
+            ->values();
+
+        $categories = Category::query()
+            ->active()
+            ->where('name', 'like', '%'.$term.'%')
+            ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->take(4)
+            ->get()
+            ->map(fn (Category $category) => [
+                'name' => $category->name,
+                'url' => route('shop.index', ['category' => $category->slug]),
+                'count' => $category->products_count,
+            ])
+            ->values();
+
+        return response()->json([
+            'products' => $products,
+            'categories' => $categories,
+        ]);
     }
 
     public function show(Product $product): View
     {
         abort_unless($product->is_active || auth()->user()?->isAdmin(), 404);
+
+        $viewed = collect((array) session('recently_viewed_products', []))
+            ->map(fn ($id) => (int) $id)
+            ->prepend((int) $product->getKey())
+            ->filter()
+            ->unique()
+            ->take(12)
+            ->values()
+            ->all();
+        session(['recently_viewed_products' => $viewed]);
 
         $product->load([
             'category.parent',

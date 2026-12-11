@@ -22,6 +22,7 @@
 
             <div class="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
                 <form action="{{ route('admin.delivery-settings.update') }}" method="POST"
+                    data-ajax-save data-ajax-save-delivery-settings
                     class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 
                     @csrf
@@ -40,6 +41,7 @@
                             value="{{ old('free_delivery_threshold', $freeDeliveryThreshold) }}"
                             class="mt-3 block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
 
+                        <p class="mt-2 hidden text-xs text-red-600" data-error-for="free_delivery_threshold"></p>
                         <x-input-error :messages="$errors->get('free_delivery_threshold')" class="mt-2" />
                     </div>
 
@@ -56,7 +58,7 @@
 
                 <p>
                     The matching city fee is added automatically when a customer selects their city during checkout.
-                    Orders of Rs. {{ number_format($freeDeliveryThreshold) }} or more receive free delivery.
+                    Orders of Rs. <span data-free-delivery-threshold>{{ number_format($freeDeliveryThreshold) }}</span> or more receive free delivery.
                 </p>
             </div>
 
@@ -79,7 +81,7 @@
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-gray-100" data-ajax-table-body>
 
                             @forelse ($cities as $city)
 
@@ -128,7 +130,9 @@
                                             </x-secondary-button>
 
                                             <form action="{{ route('admin.delivery-cities.destroy', $city) }}" method="POST"
-                                                onsubmit="return confirm('Delete the delivery fee for {{ addslashes($city->name) }}?')">
+                                                data-ajax-delete
+                                                data-confirm="Delete the delivery fee for {{ e($city->name) }}?"
+                                                data-confirm-title="Delete delivery city">
                                                 @csrf
                                                 @method('DELETE')
 

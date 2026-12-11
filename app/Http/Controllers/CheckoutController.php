@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductSize;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,10 @@ class CheckoutController extends Controller
     public function index(): View|RedirectResponse
     {
         if ($this->cart->isEmpty()) {
+            if (request()->wantsJson()) {
+                return response()->json(['message' => 'Your cart is empty.', 'redirect' => route('shop.index')], 422);
+            }
+
             return redirect()
                 ->route('shop.index')
                 ->with('error', 'Your cart is empty. Add a product before checking out.');
@@ -54,12 +59,18 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         if ($this->cart->isEmpty()) {
+            $message = 'Your cart is empty.';
+
+            if ($request->wantsJson()) {
+                return response()->json(['message' => $message, 'redirect' => route('shop.index')], 422);
+            }
+
             return redirect()
                 ->route('shop.index')
-                ->with('error', 'Your cart is empty.');
+                ->with('error', $message);
         }
 
         $validated = $request->validate([
@@ -177,9 +188,18 @@ class CheckoutController extends Controller
 
         $this->cart->clear();
 
-        return redirect()
-            ->route('orders.show', $order)
-            ->with('success', 'Order '.$order->order_number.' placed successfully. Thank you for shopping with us!');
+        $redirect = route('orders.show', $order);
+        $message = 'Order '.$order->order_number.' placed successfully. Thank you for shopping with us!';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => $redirect,
+                'order_number' => $order->order_number,
+            ]);
+        }
+
+        return redirect($redirect)->with('success', $message);
     }
 
     private function cityRules(): array

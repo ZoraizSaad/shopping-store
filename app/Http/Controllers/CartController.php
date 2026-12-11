@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AddToCartRequest;
+use App\Http\Requests\UpdateCartRequest;
 use App\Models\Product;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,66 +17,80 @@ class CartController extends Controller
 
     public function index(): View
     {
-        return view('cart.index', [
-            'items' => $this->cart->items(),
-            'subtotal' => $this->cart->subtotal(),
-            'shipping' => $this->cart->shipping(),
-            'total' => $this->cart->total(),
-            'freeShippingRemaining' => $this->cart->freeShippingRemaining(),
-            'freeShippingThreshold' => $this->cart->freeShippingThreshold(),
+        return view('cart.index', $this->viewData());
+    }
+
+    /**
+     * Small cart summary used by the navbar mini-cart dropdown.
+     */
+    public function mini(): JsonResponse
+    {
+        return response()->json([
+            'count' => $this->cart->count(),
+            'html' => view('cart.partials.mini', [
+                'items' => $this->cart->items(),
+                'subtotal' => $this->cart->subtotal(),
+            ])->render(),
         ]);
     }
 
-    public function add(Request $request, Product $product): RedirectResponse
+    public function add(AddToCartRequest $request, Product $product): RedirectResponse|JsonResponse
     {
         abort_unless($product->is_active, 404);
 
-        $validated = $request->validate([
-            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
-            'size_id' => ['nullable', 'integer', 'min:1'],
-            'buy_now' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $quantity = (int) ($validated['quantity'] ?? 1);
         $size = null;
 
         if ($product->sizes()->exists()) {
             if (empty($validated['size_id'])) {
-                return back()->with('error', 'Please choose a size for '.$product->name.'.');
+                return $this->error($request, 'Please choose a size for '.$product->name.'.');
             }
 
             $size = $product->sizes()->find($validated['size_id']);
 
             if (! $size) {
-                return back()->with('error', 'The selected size is no longer available.');
+                return $this->error($request, 'The selected size is no longer available.');
             }
 
             if ($size->stock < 1) {
-                return back()->with('error', $product->name.' in size '.$size->name.' is out of stock.');
+                return $this->error($request, $product->name.' in size '.$size->name.' is out of stock.');
             }
         }
 
         $added = $this->cart->add($product, $size, $quantity);
 
         if (! $added) {
-            return back()->with('error', 'There is not enough stock available for '.$product->name.'.');
+            return $this->error($request, 'There is not enough stock available for '.$product->name.'.');
         }
 
-        if ($request->boolean('buy_now')) {
+        $buyNow = $request->boolean('buy_now');
+        $message = $buyNow
+            ? $product->name.' is ready for checkout.'
+            : $product->name.' was added to your cart.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'cartCount' => $this->cart->count(),
+                'subtotal' => $this->cart->subtotal(),
+                'redirect' => $buyNow ? route('checkout.index') : null,
+            ]);
+        }
+
+        if ($buyNow) {
             return redirect()
                 ->route('checkout.index')
-                ->with('success', $product->name.' is ready for checkout.');
+                ->with('success', $message);
         }
 
-        return back()->with('success', $product->name.' was added to your cart.');
+        return back()->with('success', $message);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(UpdateCartRequest $request, Product $product): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:0', 'max:99'],
-            'line_key' => ['nullable', 'string', 'max:64'],
-        ]);
+        $validated = $request->validated();
 
         $lineKey = $validated['line_key'] ?? $this->cart->lineKey($product->getKey());
         $line = $this->cart->raw()[$lineKey] ?? null;
@@ -84,12 +101,18 @@ class CartController extends Controller
 
         $this->cart->update($lineKey, (int) $validated['quantity']);
 
+        $message = 'Your cart was updated.';
+
+        if ($request->wantsJson()) {
+            return $this->cartJson($message);
+        }
+
         return redirect()
             ->route('cart.index')
-            ->with('success', 'Your cart was updated.');
+            ->with('success', $message);
     }
 
-    public function remove(Request $request, Product $product): RedirectResponse
+    public function remove(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $lineKey = $request->string('line_key')->toString() ?: $this->cart->lineKey($product->getKey());
         $line = $this->cart->raw()[$lineKey] ?? null;
@@ -107,17 +130,63 @@ class CartController extends Controller
             $name .= $sizeName ? ' ('.$sizeName.')' : '';
         }
 
+        $message = $name.' was removed from your cart.';
+
+        if ($request->wantsJson()) {
+            return $this->cartJson($message);
+        }
+
         return redirect()
             ->route('cart.index')
-            ->with('success', $name.' was removed from your cart.');
+            ->with('success', $message);
     }
 
-    public function clear(): RedirectResponse
+    public function clear(Request $request): RedirectResponse|JsonResponse
     {
         $this->cart->clear();
 
+        $message = 'Your cart is now empty.';
+
+        if ($request->wantsJson()) {
+            return $this->cartJson($message);
+        }
+
         return redirect()
             ->route('cart.index')
-            ->with('success', 'Your cart is now empty.');
+            ->with('success', $message);
+    }
+
+    private function cartJson(string $message): JsonResponse
+    {
+        return response()->json([
+            'message' => $message,
+            'cartCount' => $this->cart->count(),
+            'subtotal' => $this->cart->subtotal(),
+            'html' => view('cart.partials.content', $this->viewData())->render(),
+        ]);
+    }
+
+    private function error(Request $request, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message], 422);
+        }
+
+        return back()->with('error', $message);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function viewData(): array
+    {
+        return [
+            'items' => $this->cart->items(),
+            'subtotal' => $this->cart->subtotal(),
+            'shipping' => $this->cart->shipping(),
+            'total' => $this->cart->total(),
+            'freeShippingRemaining' => $this->cart->freeShippingRemaining(),
+            'freeShippingThreshold' => $this->cart->freeShippingThreshold(),
+        ];
     }
 }

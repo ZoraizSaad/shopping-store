@@ -6,7 +6,9 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -38,7 +40,7 @@ class ProductsController extends Controller
         ]);
     }
 
-    public function store(StoreProductRequest $request): RedirectResponse
+    public function store(StoreProductRequest $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validated();
         $sizes = $validated['sizes'] ?? [];
@@ -63,8 +65,17 @@ class ProductsController extends Controller
             $this->syncSizes($product, $sizes);
         }
 
+        $message = $product->name.' was added successfully!';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('products.index'),
+            ]);
+        }
+
         return redirect()->route('products.index')
-            ->with('success', $product->name.' was added successfully!');
+            ->with('success', $message);
     }
 
     // Route model binding takes id from the url and automatically fetch that id data
@@ -84,7 +95,7 @@ class ProductsController extends Controller
     }
 
     // - $product: Contains the existing product retrieved through Route Model Binding.
-    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
+    public function update(UpdateProductRequest $request, Product $product): RedirectResponse|JsonResponse
     {
         $validated = $request->validated();
         $sizes = $validated['sizes'] ?? [];
@@ -112,20 +123,36 @@ class ProductsController extends Controller
             $this->syncSizes($product, $sizes);
         }
 
+        $message = $product->name.' was updated successfully!';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('products.index'),
+            ]);
+        }
+
         return redirect()->route('products.index')
-            ->with('success', $product->name.' was updated successfully!');
+            ->with('success', $message);
     }
 
-    public function destroy(Product $product): RedirectResponse
+    public function destroy(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         if ($product->image && ! str_starts_with($product->image, 'http')) {
             Storage::disk('public')->delete($product->image);
         }
+
         $name = $product->name;
         $product->delete();
 
+        $message = $name.' was deleted successfully!';
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message]);
+        }
+
         return redirect()->route('products.index')
-            ->with('success', $name.' was deleted successfully!');
+            ->with('success', $message);
     }
 
     /**
